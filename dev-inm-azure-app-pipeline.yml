@@ -37,5 +37,5 @@ stages:
               inlineScript: |
                 az webapp deploy --resource-group $(resourceGroup) \
                   --name $(frontendApp) \
-                  --src-path $(System.DefaultWorkingDirectory)/ui.zip --type zip
+                  --src-path $(System.DefaultWorkingDirectory)/out/ui.zip --type zip
             displayName: 'Deploy nextjs UI'
