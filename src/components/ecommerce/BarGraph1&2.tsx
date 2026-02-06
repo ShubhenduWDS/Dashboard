@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { dashboardData, type BarChartData } from "@/data/dashboard";
 import { FunnelIcon } from "@heroicons/react/24/outline";
+import Modal from "@/components/ui/modal/Modal";
 
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
@@ -26,6 +27,8 @@ export default function MonthlyTarget({ data }: MonthlyTargetProps) {
   const [selectedField, setSelectedField] = useState<string>("ALL");
   const [topN, setTopN] = useState<number>(5);
   const [open, setOpen] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [chartType, setChartType] = useState<"bar" | "line" | "area">("bar");
 
   // Rank fields by total errors/warnings
   const rankedSeries = useMemo(() => {
@@ -52,17 +55,14 @@ export default function MonthlyTarget({ data }: MonthlyTargetProps) {
   const percent = previous ? ((diff / previous) * 100).toFixed(1) : "0";
   const isUp = diff >= 0;
 
-  const options: ApexOptions = {
+  const baseOptions: ApexOptions = {
     colors: ["#465FFF", "#3A9FD8", "#52D273", "#FF6B35"],
     chart: {
       fontFamily: "Outfit, sans-serif",
-      type: "bar",
+      type: chartType,
       height: 400,
       toolbar: { show: false },
       animations: { enabled: true, speed: 1000 },
-    },
-    plotOptions: {
-      bar: { columnWidth: "50%", borderRadius: 8, borderRadiusApplication: "end" },
     },
     dataLabels: { enabled: false },
     xaxis: { categories: chartData.categories },
@@ -77,7 +77,42 @@ export default function MonthlyTarget({ data }: MonthlyTargetProps) {
       theme: "dark",
     },
     legend: { show: false },
+    noData: { text: "No data" },
   };
+
+  const barOptions: ApexOptions = {
+    ...baseOptions,
+    plotOptions: {
+      bar: { columnWidth: "50%", borderRadius: 8, borderRadiusApplication: "end" },
+    },
+    stroke: { width: 0 },
+    markers: { size: 0, strokeWidth: 0 },
+  };
+
+  const lineOptions: ApexOptions = {
+    ...baseOptions,
+    plotOptions: { line: {} },
+    stroke: { width: 3, curve: "smooth" },
+    markers: { size: 4, strokeWidth: 0 },
+  };
+
+  const areaOptions: ApexOptions = {
+    ...baseOptions,
+    plotOptions: { area: {} },
+    stroke: { width: 3, curve: "smooth" },
+    markers: { size: 2, strokeWidth: 0 },
+    fill: {
+      type: "gradient",
+      gradient: { shadeIntensity: 0.4, opacityFrom: 0.45, opacityTo: 0.2 },
+    },
+  };
+
+  const options =
+    chartType === "bar"
+      ? barOptions
+      : chartType === "line"
+      ? lineOptions
+      : areaOptions;
 
   return (
     <div className="rounded-2xl border border-gray-300 bg-gray-100 dark:border-gray-800 dark:bg-gray-900">
@@ -173,26 +208,32 @@ export default function MonthlyTarget({ data }: MonthlyTargetProps) {
 
     </div>
   </div>
-</div>
-
-
-
-      {/* Title & Trend */}
-      <div className="px-5 pt-2">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-          {chartData.title}
-        </h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          {Math.abs(Number(percent))}% {isUp ? "▲" : "▼"} vs last month
-        </p>
+</div>      {/* Title & Trend */}
+      <div className="flex items-start justify-between gap-4 px-5 pt-2">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {chartData.title}
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {Math.abs(Number(percent))}% {isUp ? "▲" : "▼"} vs last month
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsViewModalOpen(true)}
+          className="h-9 rounded-lg border border-black/10 bg-white px-3 text-xs font-semibold text-gray-900 shadow-sm transition hover:bg-gray-50 dark:border-white/10 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700"
+        >
+          Change view
+        </button>
       </div>
 
       {/* Chart */}
       <div className="p-4">
         <ReactApexChart
+          key={chartType}
           options={options}
           series={filteredSeries}
-          type="bar"
+          type={chartType}
           height={400}
         />
       </div>
@@ -206,6 +247,42 @@ export default function MonthlyTarget({ data }: MonthlyTargetProps) {
           </div>
         ))}
       </div>
+      <Modal
+        isOpen={isViewModalOpen}
+        onClose={() => setIsViewModalOpen(false)}
+        title="Change visualization"
+      >
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          Do you want to change the visualization form? Same data, new view.
+        </p>
+        <div className="mt-4">
+          <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            Representation type
+          </label>
+          <select
+            value={chartType}
+            onChange={(e) =>
+              setChartType(e.target.value as "bar" | "line" | "area")
+            }
+            className="mt-2 h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-medium text-gray-900 shadow-sm outline-none transition hover:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-white/10 dark:bg-gray-800 dark:text-white"
+          >
+            <option value="bar">Bar graph</option>
+            <option value="line">Line chart</option>
+            <option value="area">Area graph</option>
+          </select>
+        </div>
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setIsViewModalOpen(false)}
+            className="h-9 rounded-lg border border-black/10 bg-gray-50 px-3 text-xs font-semibold text-gray-900 transition hover:bg-gray-100 dark:border-white/10 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700"
+          >
+            Close
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }
+
+

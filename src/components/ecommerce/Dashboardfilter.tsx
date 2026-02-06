@@ -13,7 +13,7 @@ const DashboardFilterContext = createContext<DashboardFilterContextType | null>(
 
 export function DashboardFilterProvider({ children }: { children: React.ReactNode }) {
   const [year, setYear] = useState(new Date().getFullYear());
-  const [month, setMonth] = useState(new Date().toLocaleString("en", { month: "short" }));  
+  const [month, setMonth] = useState(new Date().toLocaleString("en", { month: "long" }));  
   
 
   return (
