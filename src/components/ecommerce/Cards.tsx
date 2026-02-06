@@ -95,9 +95,9 @@ export function EcommerceMetrics({ data }: EcommerceMetricsProps) {
                 ${viewMode === "list" ? "flex items-center justify-between gap-4" : "flex flex-col justify-between"}`}
             >
               {/* Header */}
-              <div className={viewMode === "list" ? "flex items-center gap-3" : ""}>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 shadow">
-                  <Icon className="h-4 w-4 text-white" />
+              <div className={viewMode === "list" ? "flex items-center gap-1" : ""}>
+                <div className="flex h-8 w-8 items-center justify-center overflow-visible rounded-lg bg-white/20 shadow">
+                  <Icon className="h-5 w-5 text-white shrink-0 scale-110" />
                 </div>
                 <div>
                   <span className="text-xs font-semibold uppercase text-white/80">
