@@ -19,6 +19,7 @@ export default function DashboardPage() {
 
           <EcommerceMetrics />
 
+  
           <MonthlySalesChart />
 
           <RegionWiseDataQualityMap />

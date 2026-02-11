@@ -3,7 +3,7 @@
 import { useDashboardFilter } from "../ecommerce/Dashboardfilter";
 
 const years = Array.from({ length: 2026 - 2014 + 1 }, (_, i) => 2014 + i);
-const months = ["All","January","February","March","April","May","June","July","August","September","October","November","December"];
+const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
 type DashboardFiltersProps = {
   className?: string;

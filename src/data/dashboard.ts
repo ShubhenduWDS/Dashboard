@@ -53,7 +53,7 @@ export interface DemographicItem {
 
 /** Region-wise data quality score (choropleth). Use ISO 3166-1 alpha-2 lowercase (e.g. "tz", "ke"). */
 export interface RegionDataQuality {
-  code: string;
+  code: string;    
   name: string;
   score: number;
 }

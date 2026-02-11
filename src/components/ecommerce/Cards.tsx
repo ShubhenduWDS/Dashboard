@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -12,9 +11,9 @@ import {
   FileIcon,
   EnvelopeIcon,
 } from "@/icons";
-import { dashboardData, type MetricCard } from "@/data/dashboard";
 import { useDashboardFilter } from "../ecommerce/Dashboardfilter";
 import Modal from "../ui/modal/Modal";
+import CardSkeleton from "./Cardsloader";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   "check-circle": CheckCircleIcon,
@@ -24,33 +23,77 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   envelope: EnvelopeIcon,
 };
 
-interface EcommerceMetricsProps {
-  data?: MetricCard[];
-}
-
-export function EcommerceMetrics({ data }: EcommerceMetricsProps) {
-  const { year, month } = useDashboardFilter();
-  const metrics = data ?? dashboardData.metrics;
+export function EcommerceMetrics() {
+  const { overallScore, dimensions, loading } = useDashboardFilter();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  const mappedMetrics = metrics.map((metric) => {
-    const date = new Date(metric.value);
-    const matchYear = date.getFullYear() === year;
-    const matchMonth =
-      month === "All" ||
-      date.toLocaleString("en", { month: "short" }) === month;
+  const getDimensionValue = (dimensionName: string) => {
+    const dim = dimensions.find(d => d.dimension.toLowerCase() === dimensionName.toLowerCase());
+    return dim ? dim.score.toFixed(2) : "0";
+  };
 
-    if (matchYear && matchMonth) return metric;
-
-    return {
-      ...metric,
-      value: "0",
+  const metrics = [
+    {
+      id: "overall-dq",
+      label: "Overall DQ",
+      value: overallScore !== null ? overallScore.toFixed(2) : "0",
       change: "0%",
       changeType: "down",
-    };
-  });
+      icon: "check-circle",
+      gradient: "from-blue-600 to-blue-800",
+    },
+    {
+      id: "accuracy",
+      label: "Accuracy",
+      value: getDimensionValue("accuracy"),
+      change: "0%",
+      changeType: "down",
+      icon: "alert",
+      gradient: "from-green-600 to-green-800",
+    },
+    {
+      id: "completeness",
+      label: "Completeness",
+      value: getDimensionValue("completeness"),
+      change: "0%",
+      changeType: "down",
+      icon: "file",
+      gradient: "from-purple-600 to-purple-800",
+    },
+    {
+      id: "validity",
+      label: "Validity",
+      value: getDimensionValue("validity"),
+      change: "0%",
+      changeType: "down",
+      icon: "box-line",
+      gradient: "from-red-700 to-red-900",
+    },
+    {
+      id: "data-integrity",
+      label: "Data Integrity",
+      value: getDimensionValue("data-integrity"),
+      change: "0%",
+      changeType: "down",
+      icon: "box-line",
+      gradient: "from-red-800 to-red-950",
+    },
+    {
+      id: "total-row",
+      label: "Total Row Processed",
+      value: "37633",
+      change: "0%",
+      changeType: "down",
+      icon: "envelope",
+      gradient: "from-blue-700 to-blue-900",
+    },
+  ];
+
+  if (loading) {
+    return <div><CardSkeleton /></div>;
+  }
 
   return (
     <div className="relative rounded-2xl p-2 bg-[linear-gradient(to_right,rgba(0,0,0,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.04)_1px,transparent_1px)] bg-[size:40px_40px] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)]">
@@ -67,12 +110,8 @@ export function EcommerceMetrics({ data }: EcommerceMetricsProps) {
         </button>
       </div>
 
-      <div
-        className={`grid gap-3 ${
-          viewMode === "grid" ? "grid-cols-3" : "grid-cols-1"
-        }`}
-      >
-        {mappedMetrics.map((metric) => {
+      <div className={`grid gap-3 ${viewMode === "grid" ? "grid-cols-3" : "grid-cols-1"}`}>
+        {metrics.map((metric) => {
           const Icon = iconMap[metric.icon] ?? CheckCircleIcon;
           const isUp = metric.changeType === "up";
           const isActive = activeId === metric.id;
@@ -94,7 +133,6 @@ export function EcommerceMetrics({ data }: EcommerceMetricsProps) {
                 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg
                 ${viewMode === "list" ? "flex items-center justify-between gap-4" : "flex flex-col justify-between"}`}
             >
-              {/* Header */}
               <div className={viewMode === "list" ? "flex items-center gap-1" : ""}>
                 <div className="flex h-8 w-8 items-center justify-center overflow-visible rounded-lg bg-white/20 shadow">
                   <Icon className="h-5 w-5 text-white shrink-0 scale-110" />
@@ -104,13 +142,12 @@ export function EcommerceMetrics({ data }: EcommerceMetricsProps) {
                     {metric.label}
                   </span>
                   <h4 className="mt-1 text-xl font-bold leading-tight text-white">
-                    0
+                    {metric.value}
                   </h4>
                 </div>
               </div>
 
-              {/* Bottom Trend */}
-              <div className={viewMode === "list" ? "" : "mt-3 flex items-center justify-end"}>
+              {/* <div className={viewMode === "list" ? "" : "mt-3 flex items-center justify-end"}>
                 {isUp ? (
                   <Badge color="success" className="scale-90">
                     <ArrowUpIcon />
@@ -122,7 +159,7 @@ export function EcommerceMetrics({ data }: EcommerceMetricsProps) {
                     {metric.change}
                   </Badge>
                 )}
-              </div>
+              </div> */}
             </div>
           );
         })}
@@ -162,4 +199,3 @@ export function EcommerceMetrics({ data }: EcommerceMetricsProps) {
     </div>
   );
 }
-
